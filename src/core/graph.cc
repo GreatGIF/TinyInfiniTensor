@@ -111,19 +111,19 @@ namespace infini
 
         bool changed = true;
         while (changed) {
-            changed = false; 
+            changed = false; // 删除计算图中的算子后需要退出重新遍历
             for (auto &op : ops) {
+                // 消除成对Transpose
                 if (op->getOpType() == OpType::Transpose) {
                     Ref<TransposeObj> transpose0 = std::dynamic_pointer_cast<TransposeObj>(op);
                     vector<int> permute0 = transpose0->getPermute();
-                    // printf("transpose: %d\n", transpose0->getGuid());
                     Operator pred = transpose0->getPredecessors().empty() ? nullptr : transpose0->getPredecessors()[0] ; // 因为transpose算子只有一个前驱
-                    Tensor transpose0_input = transpose0->getInputs()[0];
+                    Tensor transpose0_input = transpose0->getInputs()[0]; // transpose0 的输入 tensor
                     OpVec succs = transpose0->getSuccessors();
                     for (auto &succ : succs) {
                         if (succ->getOpType() == OpType::Transpose) {
                             vector<int> permute1 = std::dynamic_pointer_cast<TransposeObj>(succ)->getPermute();
-                            bool flag = true;
+                            bool flag = true; // transpose0和transpose1是否成对
                             for (int i = 0; i < (int)permute0.size(); i++) {
                                 if (i != permute1[permute0[i]]) {
                                     flag = false;
@@ -237,8 +237,6 @@ namespace infini
                     if (changed) {
                         break;
                     }
-                    this->print();
-
                 }
             }
         }
