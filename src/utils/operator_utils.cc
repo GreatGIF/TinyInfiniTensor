@@ -9,8 +9,27 @@ Shape infer_broadcast(const Shape &A, const Shape &B) {
     // TODO：对 A 和 B 进行双向广播，返回广播后的形状。
     // REF: https://github.com/onnx/onnx/blob/main/docs/Broadcasting.md
     // =================================== 作业 ===================================
-    
-    return {};
+
+    Shape A_aligned = A, B_aligned = B;
+    while (A_aligned.size() != B_aligned.size()) {
+        if (A_aligned.size() > B_aligned.size()) {
+            B_aligned.insert(B_aligned.begin(), 1);
+        } else {
+            A_aligned.insert(A_aligned.begin(), 1);
+        }
+    }
+
+    for (size_t i = 0; i < A_aligned.size(); i++) {
+        if (A_aligned[i] == 1) {
+            A_aligned[i] = B_aligned[i];
+        } else if (B_aligned[i] == 1) {
+            B_aligned[i] = A_aligned[i];
+        } else {
+            IT_ASSERT(A_aligned[i] == B_aligned[i]);
+        }
+    }
+
+    return A_aligned;
 }
 
 int get_real_axis(const int &axis, const int &rank) {

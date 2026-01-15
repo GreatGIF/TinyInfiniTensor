@@ -17,6 +17,18 @@ optional<vector<Shape>> ConcatObj::inferShape(const TensorVec &inputs) {
     // TODO：修改 dims，返回正确的 concat 后的 shape
     // REF: https://onnx.ai/onnx/operators/onnx__Concat.html#concat-13
     // =================================== 作业 ===================================
+    size_t real_axis = get_real_axis(this->dim, rank);
+    dims[real_axis] = 0;
+    for (const auto &input : inputs) {
+        IT_ASSERT(input->getRank() == rank);
+        for (size_t i = 0; i < rank; i++) {
+            if (i != real_axis) {
+                IT_ASSERT(input->getDims()[i] == dims[i]);
+            } else {
+                dims[i] += input->getDims()[i];
+            }
+        }
+    }
 
     return {{dims}};
 }

@@ -4,6 +4,7 @@
 #include "operators/transpose.h"
 
 #include "test.h"
+#include <iostream>
 
 namespace infini {
 

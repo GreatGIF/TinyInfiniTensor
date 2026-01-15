@@ -27,7 +27,56 @@ namespace infini
         // TODO：返回经过 matmul 操作后的 shape
         // REF: https://github.com/onnx/onnx/blob/main/docs/Operators.md#gemm
         // =================================== 作业 ===================================
-        return std::nullopt;
+
+        Tensor A = inputs[0];
+        Tensor B = inputs[1];
+        Shape A_aligned = A->getDims(), B_aligned = B->getDims();
+        IT_ASSERT(A_aligned.size() >= 2 && B_aligned.size() >= 2);
+
+        int k_A = 0;
+        if (transA) {
+            m = A->getDims()[A->getRank() - 1];
+            k_A = A->getDims()[A->getRank() - 2];
+        } else {
+            m = A->getDims()[A->getRank() - 2];
+            k_A = A->getDims()[A->getRank() - 1];
+        }
+
+        if (transB) {
+            k = B->getDims()[B->getRank() - 1];
+            n = B->getDims()[B->getRank() - 2];
+        } else {
+            k = B->getDims()[B->getRank() - 2];
+            n = B->getDims()[B->getRank() - 1];
+        }
+
+
+        IT_ASSERT(k_A == k);
+
+        // 双向广播
+        while (A_aligned.size() != B_aligned.size()) {
+            if (A_aligned.size() > B_aligned.size()) {
+                B_aligned.insert(B_aligned.begin(), 1);
+            } else {
+                A_aligned.insert(A_aligned.begin(), 1);
+            }
+        }
+
+        for (size_t i = 0; i < A_aligned.size() - 2; i++) {
+            if (A_aligned[i] == 1) {
+                A_aligned[i] = B_aligned[i];
+            } else if (B_aligned[i] == 1) {
+                B_aligned[i] = A_aligned[i];
+            } else {
+                IT_ASSERT(A_aligned[i] == B_aligned[i]);
+            }
+        }
+
+        Shape C = A_aligned;
+        C[C.size() - 2] = m;
+        C[C.size() - 1] = n;
+
+        return vector<Shape>{C};
     }
 
 } // namespace infini
